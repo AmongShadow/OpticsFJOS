@@ -1,0 +1,74 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35913.81
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{AEE22162-02EC-48C3-ABEF-98B9E8F883A3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Core", "Core", "{A9A380D9-AF14-4BBA-996E-C3A694937550}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Infrastructure", "Infrastructure", "{DB26398B-7CDC-4A56-AFC2-C0520D9FDBE6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Presentation", "Presentation", "{564D22DD-67B2-487D-A200-2C2E31D4B9F5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cun.Optica.Core.Domain", "Cun.Optica.Core.Domain\Cun.Optica.Core.Domain.csproj", "{51DBB123-2BE6-4370-A116-3EE81E39B3A0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cun.Optica.Core.Application", "Cun.Optica.Core.Application\Cun.Optica.Core.Application.csproj", "{A6EC3875-3196-411B-9A2B-7F4FD107B25C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cun.Optica.Infrastructure.DataAccess", "Cun.Optica.Infrastructure.DataAccess\Cun.Optica.Infrastructure.DataAccess.csproj", "{7B5B37BC-F586-4347-8C18-C633C8787A15}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cun.Optica.Presentation.Api", "Cun.Optica.Presentation.Api\Cun.Optica.Presentation.Api.csproj", "{774F6888-031B-4CF6-8EA0-7DCB926978D2}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "frontend", "frontend", "{01247035-116A-4553-BE2D-BAE4DA416B34}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Presentation", "Presentation", "{102F0EE6-5A41-4411-8621-E6C68EA20517}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cun.Optica.Presentation.Web", "Cun.Optica.Presentation.Web\Cun.Optica.Presentation.Web.csproj", "{70460E60-EAB5-48F9-B698-ECE045759926}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{51DBB123-2BE6-4370-A116-3EE81E39B3A0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{51DBB123-2BE6-4370-A116-3EE81E39B3A0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{51DBB123-2BE6-4370-A116-3EE81E39B3A0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{51DBB123-2BE6-4370-A116-3EE81E39B3A0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A6EC3875-3196-411B-9A2B-7F4FD107B25C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A6EC3875-3196-411B-9A2B-7F4FD107B25C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A6EC3875-3196-411B-9A2B-7F4FD107B25C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A6EC3875-3196-411B-9A2B-7F4FD107B25C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7B5B37BC-F586-4347-8C18-C633C8787A15}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B5B37BC-F586-4347-8C18-C633C8787A15}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B5B37BC-F586-4347-8C18-C633C8787A15}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B5B37BC-F586-4347-8C18-C633C8787A15}.Release|Any CPU.Build.0 = Release|Any CPU
+		{774F6888-031B-4CF6-8EA0-7DCB926978D2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{774F6888-031B-4CF6-8EA0-7DCB926978D2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{774F6888-031B-4CF6-8EA0-7DCB926978D2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{774F6888-031B-4CF6-8EA0-7DCB926978D2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{70460E60-EAB5-48F9-B698-ECE045759926}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{70460E60-EAB5-48F9-B698-ECE045759926}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{70460E60-EAB5-48F9-B698-ECE045759926}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{70460E60-EAB5-48F9-B698-ECE045759926}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{A9A380D9-AF14-4BBA-996E-C3A694937550} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{DB26398B-7CDC-4A56-AFC2-C0520D9FDBE6} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{564D22DD-67B2-487D-A200-2C2E31D4B9F5} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{51DBB123-2BE6-4370-A116-3EE81E39B3A0} = {A9A380D9-AF14-4BBA-996E-C3A694937550}
+		{A6EC3875-3196-411B-9A2B-7F4FD107B25C} = {A9A380D9-AF14-4BBA-996E-C3A694937550}
+		{7B5B37BC-F586-4347-8C18-C633C8787A15} = {DB26398B-7CDC-4A56-AFC2-C0520D9FDBE6}
+		{774F6888-031B-4CF6-8EA0-7DCB926978D2} = {564D22DD-67B2-487D-A200-2C2E31D4B9F5}
+		{102F0EE6-5A41-4411-8621-E6C68EA20517} = {01247035-116A-4553-BE2D-BAE4DA416B34}
+		{70460E60-EAB5-48F9-B698-ECE045759926} = {102F0EE6-5A41-4411-8621-E6C68EA20517}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {1A51A52B-C396-4185-B65E-83E741F89B35}
+	EndGlobalSection
+EndGlobal

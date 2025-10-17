@@ -1,0 +1,416 @@
+﻿@page "{idPatient:int}"
+@model Cun.Optica.Presentation.Web.Pages.Invoices.InvoicesByPatientModel
+@{
+    ViewData["Title"] = "Facturas del Paciente";
+}
+<div class="container-fluid justify-content-center align-items-center">
+    <h2 class="mb-4">Facturas de (@Model.Patient.FirstName @Model.Patient.LastName)</h2>
+    
+    @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @Model.SuccessMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @Model.ErrorMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    @if (Model.Patient.Status)
+    {
+        <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#createInvoiceModal">
+            <i class="bi bi-receipt"></i> Crear Factura
+        </button>
+    }
+
+    <div class="table-responsive">
+        <table id="invoicesTable" class="table table-bordered table-striped text-lg-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Fecha</th>
+                    <th>Método de Pago</th>
+                    <th>Total</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var invoice in Model.Invoices)
+                {
+                    <tr>
+                        <td>@invoice.CreateDate.ToShortDateString()</td>
+                        <td>@invoice.PaymentMethods?.Name</td>
+                        <td>@invoice.TotalAmount.ToString("C0")</td>
+                        <td>
+                            <button class="btn btn-warning btn-sm btnInvoice" data-bs-toggle="modal" data-bs-target="#invoiceDetailModal"
+                                    data-patient="@invoice.IdPatient" data-invoice="@invoice.IdInvoice">
+                                <i class="bi bi-eye"></i> Ver Detalle
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="modal fade" id="createInvoiceModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <form id="invoiceForm" class="needs-validation" novalidate method="post" asp-page-handler="Create" enctype="multipart/form-data">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Nueva Factura</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-7">
+                                <input type="hidden" asp-for="Invoice.IdPatient" value="@Model.Patient.IdPatient" />
+
+                                <div class="mb-3">
+                                    <label asp-for="Invoice.IdPrescription" class="form-label">Tipo de Prescripción</label>
+                                    <select asp-for="Invoice.IdPrescription" class="form-select" asp-items="Model.Prescriptions" id="prescriptionSelect">
+                                        <option value="" data-patient="@Model.Patient.IdPatient">-- Seleccione --</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Tipo de Lente</label>
+                                    <select id="lensTypeSelect" name="Invoice.IdLensType" class="form-select">
+                                        <option value="">-- Seleccione --</option>
+                                        @foreach (var lens in Model.LensTypesModel)
+                                        {
+                                            <option value="@lens.IdLensType" data-price="@lens.Price">@lens.Name</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Tipo de Montura</label>
+                                    <select id="glassesTypeSelect" name="Invoice.IdGlassesType" class="form-select">
+                                        <option value="">-- Seleccione --</option>
+                                        @foreach (var glasses in Model.GlassesTypesModel)
+                                        {
+                                            <option value="@glasses.IdGlassesType" data-price="@glasses.Price">@glasses.Name</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Invoice.IdPaymentMethod" class="form-label">Método de Pago</label>
+                                    <select asp-for="Invoice.IdPaymentMethod" class="form-select" asp-items="Model.PaymentMethods" required>
+                                        <option value="">-- Seleccione --</option>
+                                    </select>
+                                    <div class="invalid-feedback">Seleccione un método de pago.</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Valor Consulta</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="consultationFeeInput" min="0" step="1000" />
+                                        <div class="invalid-feedback">El valor de la consulta debe ser mayor a $1.000.</div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Comprobante de Pago (opcional)</label>
+                                    <input type="file" class="form-control" asp-for="PaymentProof" accept=".jpg,.jpeg,.png" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-5 border-start ps-4">
+                                <h6>Resumen de Costos</h6>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Valor Lente</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="text" class="form-control" id="lensPriceInput" readonly />
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Valor Montura</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="text" class="form-control" id="glassesPriceInput" readonly />
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Valor Consulta</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="text" class="form-control" id="consultationFeeDisplay" readonly />
+                                        <input type="hidden" asp-for="Invoice.ConsultationFee" id="Invoice_ConsultationFee" />
+                                    </div>
+                                </div>
+
+                                <div class="mb-3 fw-bold fs-5">
+                                    <label class="form-label">Total a Pagar</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="text" class="form-control" id="Invoice_TotalAmount_Formatted" readonly />
+                                    </div>
+                                    <input type="hidden" asp-for="Invoice.TotalAmount" id="Invoice_TotalAmount" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Guardar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="invoiceDetailModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="invoiceIdTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0" id="contentInvoice">
+                    <div class="border rounded shadow bg-white" style="font-family: 'Segoe UI', sans-serif; max-width: 800px; margin: auto;">
+                        <div class="text-center border-bottom p-3">
+                            <i class="bi bi-eyeglasses display-1 text-primary mb-3"></i>
+                            <h4 class="mb-0">Óptica Visión FJOS</h4>
+                            <small class="text-muted">Cuidando tu visión con calidad</small>
+                        </div>
+                        <div class="px-4 py-3" style="font-size: 0.95rem;">
+                            <div class="mb-2"><strong>Factura #:</strong> <span id="invoiceId"></span></div>
+                            <div class="row mb-2">
+                                <div class="col-md-6"><strong>Paciente:</strong> <span id="patientName"></span></div>
+                                <div class="col-md-6"><strong>Documento:</strong> <span id="patientDocument"></span></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-6"><strong>Dirección:</strong> <span id="patientAddress"></span></div>
+                                <div class="col-md-6"><strong>Teléfono:</strong> <span id="patientPhone"></span></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-6"><strong>Edad:</strong> <span id="patientAge"></span> años</div>
+                                <div class="col-md-6"><strong>Fecha de nacimiento:</strong> <span id="birthDate"></span></div>
+                            </div>
+                            <div class="mb-3"><strong>Fecha de emisión:</strong> <span id="invoiceDate"></span></div>
+
+                            <hr>
+
+                            <div class="row mb-2">
+                                <div class="col-md-6"><strong>Tipo de Lente:</strong> <span id="lensType"></span></div>
+                                <div class="col-md-6"><strong>Tipo de Montura:</strong> <span id="glassesType"></span></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-6"><strong>Precio Lente:</strong> <span id="lensPrice"></span></div>
+                                <div class="col-md-6"><strong>Precio Montura:</strong> <span id="glassesPrice"></span></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-6"><strong>Precio Consulta:</strong> <span id="consultationFee"></span></div>
+                                <div class="col-md-6"><strong>Método de Pago:</strong> <span id="paymentMethod"></span></div>
+                            </div>
+                            
+
+                            <div class="text-center my-4">
+                                <h4 class="text-success fw-bold">Total a pagar: <span id="invoiceTotal"></span></h4>
+                            </div>
+
+                            <hr>
+                            <div class="mb-2"><strong>Comprobante de Pago:</strong></div>
+                            <div id="paymentProofImageContainer" class="text-center"></div>
+                        </div>
+                        <div class="border-top text-center py-2">
+                            <small class="text-muted">Gracias por confiar en Óptica Visión FJOS</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-primary" onclick="downloadInvoice()"><i class="bi bi-download"></i> Descargar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="imagePreviewModal" tabindex="-1" aria-labelledby="imagePreviewLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content bg-dark">
+                <div class="modal-body p-0 text-center">
+                    <img id="expandedImage" src="" class="img-fluid rounded" style="max-height: 90vh;" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#invoicesTable').DataTable({
+            language: {
+                url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+            },
+            scrollY: '700px',
+            scrollCollapse: true
+        });
+
+        $('#invoiceForm').on('submit', function (e) {
+            const form = this;
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            $(form).addClass('was-validated');
+        });
+
+        $('#createInvoiceModal').on('hidden.bs.modal', function () {
+            const form = $('#invoiceForm');
+            form[0].reset();
+            form.find('.form-control').removeClass('is-invalid is-valid');
+            form.find('.invalid-feedback').hide();
+            form.removeClass('was-validated');
+            $('#lensTypeSelect').prop('disabled', false);
+        });
+
+        $('#consultationFeeFormatted').on('blur', function () {
+            const value = parseCurrency($(this).val());
+            $(this).val(currencyFormatter.format(value));
+            calculateTotal();
+        });
+
+        $('#consultationFeeInput, #lensTypeSelect, #glassesTypeSelect').on('input change', updateCosts);
+
+        updateCosts();
+
+        $('.btnInvoice').click(function() {
+            var patient = $(this).data('patient');
+            var invoice = $(this).data('invoice');
+
+            $.ajax({
+                url: '@Url.Page("/Invoices/InvoicesByPatient", "LoadDataInvoice")',
+                method: 'GET',
+                data: { idPatient: patient, idInvoice: invoice },
+                success: function(invoice) {
+                    if (invoice.error) {
+                        alert(invoice.message);
+                        return;
+                    }
+
+                    $("#invoiceId").text(invoice.idInvoice);
+                    $("#invoiceIdTitle").text(`Detalle de Factura (#${invoice.idInvoice})`);
+                    $("#invoiceDate").text(new Date(invoice.createDate).toLocaleDateString());
+                    $("#patientName").text(`${invoice.patients?.firstName} ${invoice.patients?.lastName}`);
+                    $("#patientDocument").text(`${invoice.patients?.documentType} ${invoice.patients?.documentNumber}`);
+                    $("#patientAddress").text(invoice.patients?.address || "N/A");
+                    $("#patientPhone").text(invoice.patients?.phone || "N/A");
+                    $("#patientAge").text(invoice.patients?.age || "N/A");
+                    $("#birthDate").text(new Date(invoice.patients?.birthDate).toLocaleDateString());
+
+                    $("#lensType").text(invoice.lensTypes?.name || "N/A");
+                    $("#lensPrice").text(`$${invoice.lensTypes?.price?.toLocaleString() || "0"}`);
+                    $("#glassesType").text(invoice.glassesTypes?.name || "N/A");
+                    $("#glassesPrice").text(`$${invoice.glassesTypes?.price?.toLocaleString() || "0"}`);
+
+                    $("#consultationFee").text(`$${invoice.consultationFee?.toLocaleString() || "0"}`);
+                    $("#paymentMethod").text(invoice.paymentMethods?.name || "N/A");
+                    $("#invoiceTotal").text(`$${invoice.totalAmount?.toLocaleString() || "0"}`);
+
+                    if (invoice.paymentProofImage)
+                    {
+                        const imgHtml = `<img id="previewableImage" src="data:${invoice.imageType};base64,${invoice.paymentProofImage}" class="img-fluid mt-2 border" style="max-height:450px;" />`;
+                        $("#paymentProofImageContainer").html(imgHtml);
+
+                        $(document).on("click", "#previewableImage", function () {
+                            const src = $(this).attr("src");
+                            $("#expandedImage").attr("src", src);
+                            $("#imagePreviewModal").modal("show");
+                        });
+                    }
+                    else
+                    {
+                        $("#paymentProofImageContainer").html("<p class='text-muted'>Sin comprobante.</p>");
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('Error al cargar datos de la factura.');
+                }
+            });
+        });
+
+        $('#prescriptionSelect').on('change', function () {
+            var patient = $(this).data('patient');
+            const id = $(this).val();
+
+            if (!id) {
+                $('#lensTypeSelect').val('').prop('disabled', false);
+                updateCosts();
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Page("/Invoices/InvoicesByPatient", "LensType")',
+                method: 'GET',
+                data: { idPatient: patient, idPrescription: id },
+                success: function (data) {
+                    if (data && data.idLensType)
+                        $('#lensTypeSelect').val(data.idLensType).prop('disabled', true);
+                    else
+                        $('#lensTypeSelect').val('').prop('disabled', false);
+                    
+                    updateCosts();
+                },
+                error: function () {
+                    console.error('Error al obtener la prescripción');
+                }
+            });
+        });
+    });
+
+    function formatCurrency(value) {
+        return value.toLocaleString('es-CO', { minimumFractionDigits: 0 });
+    }
+
+    function updateCosts() {
+        const consultationFee = parseFloat($('#consultationFeeInput').val()) || 0;
+        const lensPrice = parseFloat($('#lensTypeSelect option:selected').data('price')) || 0;
+        const glassesPrice = parseFloat($('#glassesTypeSelect option:selected').data('price')) || 0;
+
+        $('#lensPriceInput').val(formatCurrency(lensPrice));
+        $('#glassesPriceInput').val(formatCurrency(glassesPrice));
+        $('#consultationFeeDisplay').val(formatCurrency(consultationFee));
+        $('#Invoice_ConsultationFee').val(consultationFee);
+
+        const total = consultationFee + lensPrice + glassesPrice;
+        $('#Invoice_TotalAmount_Formatted').val(formatCurrency(total));
+        $('#Invoice_TotalAmount').val(total);
+    }
+
+    function downloadInvoice() {
+        const element = document.getElementById("contentInvoice");
+
+        html2canvas(element, { backgroundColor: "#ffffff", scale: 2 }).then(canvas => {
+            const imgData = canvas.toDataURL("image/png");
+            const pdf = new jspdf.jsPDF("p", "mm", "a4");
+
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const imgProps = pdf.getImageProperties(imgData);
+            const pdfWidth = pageWidth * 0.9;
+            const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+            const marginX = (pageWidth - pdfWidth) / 2;
+            const marginY = 20;
+
+            pdf.addImage(imgData, "PNG", marginX, marginY, pdfWidth, pdfHeight);
+            pdf.save(`Invoice_${$("#invoiceId").text()}.pdf`);
+        });
+    }
+</script>

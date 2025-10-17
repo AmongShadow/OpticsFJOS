@@ -1,0 +1,291 @@
+﻿@page
+@model Cun.Optica.Presentation.Web.Pages.Prescriptions.IndexModel
+@{
+    ViewData["Title"] = "Prescripciones";
+}
+
+<div class="container-fluid justify-content-center align-items-center">
+    <h2 class="mb-4">Prescripciones</h2>
+
+    <table id="prescriptionsTable" class="table table-bordered table-striped text-lg-center">
+        <thead class="table-dark">
+            <tr>
+                <th>Fecha</th>
+                <th>Diagnóstico</th>
+                <th>Observaciones</th>
+                <th>Creado Por</th>
+                <th>Ver Detalle</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Prescriptions.Count > 0)
+            {
+                foreach (var p in Model.Prescriptions)
+                {
+                    <tr>
+                        <td>@p.CreateDate</td>
+                        <td>@p.Diagnosis</td>
+                        <td>@p.Observations</td>
+                        <td>@p.CreatedBy</td>
+                        <td>
+                            <button class="btn btn-sm btn-link" data-bs-toggle="modal" data-bs-target="#createPrescriptionModal"
+                                    data-prescription="@p.IdPrescription">
+                                <i class="bi bi-eye"></i> Ver Prescripciones
+                            </button>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <!-- Modal -->
+    <div class="modal fade" id="createPrescriptionModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+                <form id="createPrescriptionForm" class="needs-validation" novalidate method="post" asp-page-handler="Create">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="createPrescriptionModalLabel"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="row g-3">
+                            <!-- Ojo Derecho - Lejos -->
+                            <div class="col-12">
+                                <h6><i class="bi bi-eye"></i> Ojo Derecho (Lejos)</h6>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Prescription.RightEyeSphereFar" class="form-label">Esfera</label>
+                                <input asp-for="Prescription.RightEyeSphereFar" class="form-control" type="number" step="0.01" required />
+                                <div class="invalid-feedback">Ingrese un valor válido para la esfera.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Prescription.RightEyeCylinderFar" class="form-label">Cilindro</label>
+                                <input asp-for="Prescription.RightEyeCylinderFar" class="form-control" type="number" step="0.01" required />
+                                <div class="invalid-feedback">Ingrese un valor válido para el cilindro.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Prescription.RightEyeAxisFar" class="form-label">Eje</label>
+                                <input asp-for="Prescription.RightEyeAxisFar" class="form-control" type="number" min="0" max="180" required />
+                                <div class="invalid-feedback">Ingrese un eje válido (0 - 180).</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Prescription.RightEyeVisualAcuityFar" class="form-label">Agudeza Visual</label>
+                                <input asp-for="Prescription.RightEyeVisualAcuityFar" class="form-control" required />
+                                <div class="invalid-feedback">Ingrese una agudeza visual válida.</div>
+                            </div>
+
+                            <!-- Ojo Izquierdo - Lejos -->
+                            <div class="col-12 mt-3">
+                                <h6><i class="bi bi-eye"></i> Ojo Izquierdo (Lejos)</h6>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Prescription.LeftEyeSphereFar" class="form-label">Esfera</label>
+                                <input asp-for="Prescription.LeftEyeSphereFar" class="form-control" type="number" step="0.01" required />
+                                <div class="invalid-feedback">Ingrese un valor válido para la esfera.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Prescription.LeftEyeCylinderFar" class="form-label">Cilindro</label>
+                                <input asp-for="Prescription.LeftEyeCylinderFar" class="form-control" type="number" step="0.01" required />
+                                <div class="invalid-feedback">Ingrese un valor válido para el cilindro.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Prescription.LeftEyeAxisFar" class="form-label">Eje</label>
+                                <input asp-for="Prescription.LeftEyeAxisFar" class="form-control" type="number" min="0" max="180" required />
+                                <div class="invalid-feedback">Ingrese un eje válido (0 - 180).</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Prescription.LeftEyeVisualAcuityFar" class="form-label">Agudeza Visual</label>
+                                <input asp-for="Prescription.LeftEyeVisualAcuityFar" class="form-control" required />
+                                <div class="invalid-feedback">Ingrese una agudeza visual válida.</div>
+                            </div>
+
+                            <!-- Ojo Derecho - Cerca -->
+                            <div class="col-12 mt-3">
+                                <h6><i class="bi bi-eye-slash"></i> Ojo Derecho (Cerca)</h6>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Prescription.RightEyeSphereNear" class="form-label">Esfera</label>
+                                <input asp-for="Prescription.RightEyeSphereNear" class="form-control" type="number" step="0.01" required />
+                                <div class="invalid-feedback">Ingrese un valor válido para la esfera.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Prescription.RightEyeCylinderNear" class="form-label">Cilindro</label>
+                                <input asp-for="Prescription.RightEyeCylinderNear" class="form-control" type="number" step="0.01" required />
+                                <div class="invalid-feedback">Ingrese un valor válido para el cilindro.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Prescription.RightEyeAxisNear" class="form-label">Eje</label>
+                                <input asp-for="Prescription.RightEyeAxisNear" class="form-control" type="number" min="0" max="180" required />
+                                <div class="invalid-feedback">Ingrese un eje válido (0 - 180).</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Prescription.RightEyeVisualAcuityNear" class="form-label">Agudeza Visual</label>
+                                <input asp-for="Prescription.RightEyeVisualAcuityNear" class="form-control" required />
+                                <div class="invalid-feedback">Ingrese una agudeza visual válida.</div>
+                            </div>
+
+                            <!-- Ojo Izquierdo - Cerca -->
+                            <div class="col-12 mt-3">
+                                <h6><i class="bi bi-eye-slash"></i> Ojo Izquierdo (Cerca)</h6>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Prescription.LeftEyeSphereNear" class="form-label">Esfera</label>
+                                <input asp-for="Prescription.LeftEyeSphereNear" class="form-control" type="number" step="0.01" required />
+                                <div class="invalid-feedback">Ingrese un valor válido para la esfera.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Prescription.LeftEyeCylinderNear" class="form-label">Cilindro</label>
+                                <input asp-for="Prescription.LeftEyeCylinderNear" class="form-control" type="number" step="0.01" required />
+                                <div class="invalid-feedback">Ingrese un valor válido para el cilindro.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Prescription.LeftEyeAxisNear" class="form-label">Eje</label>
+                                <input asp-for="Prescription.LeftEyeAxisNear" class="form-control" type="number" min="0" max="180" required />
+                                <div class="invalid-feedback">Ingrese un eje válido (0 - 180).</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Prescription.LeftEyeVisualAcuityNear" class="form-label">Agudeza Visual</label>
+                                <input asp-for="Prescription.LeftEyeVisualAcuityNear" class="form-control" required />
+                                <div class="invalid-feedback">Ingrese una agudeza visual válida.</div>
+                            </div>
+
+                            <!-- Información adicional -->
+                            <div class="col-12 mt-3">
+                                <h6><i class="bi bi-heart-pulse"></i> Información Adicional</h6>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Prescription.Diagnosis" class="form-label">Diagnóstico</label>
+                                <textarea asp-for="Prescription.Diagnosis" class="form-control textD" style="resize: none;" rows="5" maxlength="250" required></textarea>
+                                <small id="counterCharactersD" class="text-muted float-end">0/250</small>
+                                <div class="invalid-feedback">Ingrese un diagnóstico válido.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Prescription.Observations" class="form-label">Observaciones</label>
+                                <textarea asp-for="Prescription.Observations" class="form-control textO" style="resize: none;" rows="5" maxlength="250"></textarea>
+                                <small id="counterCharactersO" class="text-muted float-end">0/250</small>
+                                <div class="invalid-feedback">Ingrese observaciones válidas.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Prescription.IdLensType" class="form-label">Tipo de Lente</label>
+                                <select asp-for="Prescription.IdLensType" class="form-select" asp-items="Model.LensTypes" required>
+                                    <option value="">-- Seleccione --</option>
+                                </select>
+                                <div class="invalid-feedback">Seleccione un tipo de lente.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#prescriptionsTable').DataTable({
+            language: {
+                url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+            },
+            scrollY: '700px',
+            scrollCollapse: true
+        });
+
+        $('#createPrescriptionForm').on('submit', function (e) {
+            const form = this;
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            $(form).addClass('was-validated');
+        });
+
+        $('#createPrescriptionModal').on('hidden.bs.modal', function () {
+            const form = $('#createPrescriptionForm');
+            form[0].reset();
+            form.find('.form-control').removeClass('is-invalid is-valid');
+            form.find('.invalid-feedback').hide();
+            form.removeClass('was-validated');
+        });
+
+        $('#createPrescriptionModal').on('show.bs.modal', function (event) {
+            const button = $(event.relatedTarget);
+            const modal = $(this);
+            const form = modal.find('form');
+            const prescription = button.data('prescription');
+
+            form.find('input, select, textarea').prop('disabled', true);
+            modal.find('.modal-title').html('<i class="bi bi-journal-medical"></i> Detalle de Prescripción');
+
+            $.ajax({
+                url: '@Url.Page("/Prescriptions/Index", "LoadDataPrescription")',
+                method: 'GET',
+                data: { idPrescription: prescription  },
+                success: function (data) {
+                    $.each(data, function (key, value) {
+                        const capitalizedKey = key.charAt(0).toUpperCase() + key.slice(1);
+                        const field = form.find(`[name="Prescription.${capitalizedKey}"]`);
+
+                        if (field.length) {
+                            const tagName = field.prop("tagName").toLowerCase();
+
+                            if (tagName === "select") {
+                                if (field.find(`option[value="${value}"]`).length) {
+                                    field.val(value);
+                                }
+                            } else {
+                                field.val(value);
+                            }
+                        }
+                    });
+
+                    updateCharacterCounter('.textD', '#counterCharactersD');
+                    updateCharacterCounter('.textO', '#counterCharactersO');
+                },
+                error: function () {
+                    alert('Error al cargar la prescripción.');
+                    modal.modal('hide');
+                }
+            });
+        });
+
+        $('.textD').on('input', function () {
+            updateCharacterCounter(this, '#counterCharactersD');
+        });
+
+        $('.textO').on('input', function () {
+            updateCharacterCounter(this, '#counterCharactersO');
+        });
+    });
+
+    function updateCharacterCounter(selector, counterSelector, max = 250) {
+        const current = $(selector).val().length;
+        $(counterSelector).text(`${current}/${max}`);
+    }
+</script>

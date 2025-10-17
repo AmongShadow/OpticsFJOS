@@ -1,0 +1,562 @@
+﻿@page
+@model Cun.Optica.Presentation.Web.Pages.Patients.IndexModel
+@{
+    ViewData["Title"] = "Pacientes";
+}
+
+<div class="container-fluid justify-content-center align-items-center">
+    @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @Model.SuccessMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @Model.ErrorMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    <h3 class="mb-4">Listado de Pacientes</h3>
+
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#createModal">
+        <i class="bi bi-person-plus"></i> Crear Paciente
+    </button>
+
+    <div class="table-responsive">
+        <table id="tablePatients" class="table table-bordered table-striped text-lg-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Tipo Dococumento</th>
+                    <th>Documento</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Estado</th>
+                    <th>Prescripciones</th>
+                    <th>Facturas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Patients.Count > 0)
+                {
+                    foreach (var patient in Model.Patients)
+                    {
+                        <tr>
+                            <td>@patient.DocumentType</td>
+                            <td>@patient.DocumentNumber</td>
+                            <td>@($"{patient.FirstName} {patient.LastName}")</td>
+                            <td>@patient.Email</td>
+                            <td>@patient.Phone</td>
+                            <td>
+                                @if (patient.Status)
+                                {
+                                    <h5><span class="badge rounded-pill bg-success">Activo</span></h5>
+                                }
+                                else
+                                {
+                                    <h5><span class="badge rounded-pill bg-danger">Inactivo</span></h5>
+                                }
+                            </td>
+                            <td>
+                                <a class="btn btn-sm btn-link" href="/Prescriptions/PrescriptionsByPatient/@patient.IdPatient">
+                                    <i class="bi bi-eye"></i> Ver Prescripciones
+                                </a>
+                            </td>
+                            <td>
+                                <a class="btn btn-sm btn-link" href="/Invoices/InvoicesByPatient/@patient.IdPatient">
+                                    <i class="bi bi-eye"></i> Ver Facturas
+                                </a>
+                            </td>
+                            <td>
+                                @if (patient.Status)
+                                {
+                                    <button class="btn btn-sm btn-primary edit-btn" data-bs-toggle="modal" data-bs-target="#editModal"
+                                            data-id="@patient.IdPatient">
+                                        <i class="bi bi-pencil-square"></i> Editar
+                                    </button>
+                                }
+
+                                <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#statusModal"
+                                        data-id="@patient.IdPatient" data-status="@patient.Status.ToString().ToLower()" data-name="@($"{patient.FirstName} {patient.LastName}")">
+                                    <i class="bi bi-arrow-repeat"></i> Cambiar Estado
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+                <form id="createForm" class="needs-validation" novalidate method="post" asp-page-handler="Create">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Crear Paciente</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.IdDocumentType" class="form-label">Tipo Documento</label>
+                            <select asp-for="NewPatient.IdDocumentType" class="form-select" asp-items="Model.DocumentTypes" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un tipo de documento.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.DocumentNumber" class="form-label">No. Documento</label>
+                            <input asp-for="NewPatient.DocumentNumber" class="form-control" type="number" min="100000" required />
+                            <div class="invalid-feedback">Ingrese un número de documento válido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.FirstName" class="form-label">Nombres</label>
+                            <input asp-for="NewPatient.FirstName" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" required />
+                            <div class="invalid-feedback">Solo letras y un espacio entre palabras.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.LastName" class="form-label">Apellidos</label>
+                            <input asp-for="NewPatient.LastName" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" required />
+                            <div class="invalid-feedback">Solo letras y un espacio entre palabras.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.Email" class="form-label">Correo</label>
+                            <input asp-for="NewPatient.Email" class="form-control" type="email" required />
+                            <div class="invalid-feedback">Ingrese un correo electrónico válido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.Phone" class="form-label">Teléfono</label>
+                            <input asp-for="NewPatient.Phone" class="form-control"
+                                   pattern="^((3\d{9})|(6\d{6,7}))$" required />
+                            <div class="invalid-feedback">Ingrese un número válido. Celular: inicia con 3 (10 dígitos) o fijo con 6.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.Address" class="form-label">Dirección</label>
+                            <input asp-for="NewPatient.Address" class="form-control" required />
+                            <div class="invalid-feedback">Ingrese una dirección.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.BirthDate" class="form-label">Fecha Nacimiento</label>
+                            <input asp-for="NewPatient.BirthDate" class="form-control" type="date"
+                                   id="birthDateC" max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                            <div class="invalid-feedback">Ingrese una fecha válida (no futura).</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.Age" class="form-label">Edad</label>
+                            <input asp-for="NewPatient.Age" class="form-control" id="ageC" type="number" readonly required />
+                            <div class="invalid-feedback">Ingrese una edad válida.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.IdGender" class="form-label">Género</label>
+                            <select asp-for="NewPatient.IdGender" class="form-select" asp-items="Model.Genders" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un género.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.IdMaritalStatus" class="form-label">Estado Civil</label>
+                            <select asp-for="NewPatient.IdMaritalStatus" class="form-select" asp-items="Model.MaritalStatuses" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un estado civil.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.Occupation" class="form-label">Ocupación</label>
+                            <input asp-for="NewPatient.Occupation" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" />
+                            <div class="invalid-feedback">Ingrese una ocupación válida.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.Eps" class="form-label">EPS</label>
+                            <input asp-for="NewPatient.Eps" class="form-control" />
+                            <div class="invalid-feedback">Ingrese una EPS válida.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.IdResponsibleRelationship" class="form-label">Parentesco Responsable</label>
+                            <select asp-for="NewPatient.IdResponsibleRelationship" class="form-select" asp-items="Model.Relationships" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un parentesco.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.IdLinkageType" class="form-label">Tipo de Vinculación</label>
+                            <select asp-for="NewPatient.IdLinkageType" class="form-select" asp-items="Model.LinkageTypes" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un tipo de vinculación.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.ResponsibleName" class="form-label">Nombre Responsable</label>
+                            <input asp-for="NewPatient.ResponsibleName" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" />
+                            <div class="invalid-feedback">Ingrese un nombre válido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.ResponsiblePhone" class="form-label">Tel. Responsable</label>
+                            <input asp-for="NewPatient.ResponsiblePhone" class="form-control"
+                                   pattern="^((3\d{9})|(6\d{6,7}))$" />
+                            <div class="invalid-feedback">Teléfono inválido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.CompanionName" class="form-label">Nombre Acompañante</label>
+                            <input asp-for="NewPatient.CompanionName" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" />
+                            <div class="invalid-feedback">Ingrese un nombre válido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewPatient.CompanionPhone" class="form-label">Tel. Acompañante</label>
+                            <input asp-for="NewPatient.CompanionPhone" class="form-control"
+                                   pattern="^((3\d{9})|(6\d{6,7}))$" />
+                            <div class="invalid-feedback">Teléfono inválido.</div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Guardar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+                <form id="editForm" class="needs-validation" novalidate method="post" asp-page-handler="Update">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Editar Paciente</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body row g-3">
+                        <div class="col-md-12">
+                            <input asp-for="Patient.IdPatient" class="form-control" hidden readonly />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.IdDocumentType" class="form-label">Tipo Documento</label>
+                            <select asp-for="Patient.IdDocumentType" class="form-select" asp-items="Model.DocumentTypes" required disabled>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un tipo de documento.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.DocumentNumber" class="form-label">No. Documento</label>
+                            <input asp-for="Patient.DocumentNumber" type="number" class="form-control" min="0" required readonly/>
+                            <div class="invalid-feedback">Ingrese un número de documento válido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.FirstName"  class="form-label">Nombres</label>
+                            <input asp-for="Patient.FirstName" type="text" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" required />
+                            <div class="invalid-feedback">Solo letras y un espacio entre palabras.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.LastName" class="form-label">Apellidos</label>
+                            <input asp-for="Patient.LastName" type="text" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" required />
+                            <div class="invalid-feedback">Solo letras y un espacio entre palabras.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.Email"  class="form-label">Correo</label>
+                            <input asp-for="Patient.Email" type="email" class="form-control" required />
+                            <div class="invalid-feedback">Ingrese un correo electrónico válido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.Phone" class="form-label">Teléfono</label>
+                            <input asp-for="Patient.Phone" type="tel" class="form-control"
+                                   pattern="^((3\d{9})|(6\d{6,7}))$" required />
+                            <div class="invalid-feedback">Ingrese un número válido. Celular: inicia con 3 (10 dígitos) o fijo con 6.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for ="Patient.Address" class="form-label">Dirección</label>
+                            <input asp-for="Patient.Address" type="text" class="form-control" required />
+                            <div class="invalid-feedback">Ingrese una dirección.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.BirthDate" class="form-label">Fecha Nacimiento</label>
+                            <input asp-for="Patient.BirthDate" type="date" class="form-control"
+                                   id="birthDateE" max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                            <div class="invalid-feedback">Ingrese una fecha válida (no futura).</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.Age" class="form-label">Edad</label>
+                            <input asp-for="Patient.Age" type="number" class="form-control" id="ageE" readonly required />
+                            <div class="invalid-feedback">Ingrese una edad válida.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.IdGender" class="form-label">Género</label>
+                            <select asp-for="Patient.IdGender" class="form-select" asp-items="Model.Genders" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un género.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.IdMaritalStatus" class="form-label">Estado Civil</label>
+                            <select asp-for="Patient.IdMaritalStatus" class="form-select" asp-items="Model.MaritalStatuses" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un estado civil.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.Occupation" class="form-label">Ocupación</label>
+                            <input asp-for="Patient.Occupation" type="text" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" />
+                            <div class="invalid-feedback">Ingrese una ocupación válida.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.Eps" class="form-label">EPS</label>
+                            <input asp-for="Patient.Eps" type="text" class="form-control" />
+                            <div class="invalid-feedback">Ingrese una EPS válida.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.IdResponsibleRelationship" class="form-label">Parentesco Responsable</label>
+                            <select asp-for="Patient.IdResponsibleRelationship" class="form-select" asp-items="Model.Relationships" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un parentesco.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.IdLinkageType" class="form-label">Tipo de Vinculación</label>
+                            <select asp-for="Patient.IdLinkageType" class="form-select" asp-items="Model.LinkageTypes" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un tipo de vinculación.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.ResponsibleName" class="form-label">Nombre Responsable</label>
+                            <input asp-for="Patient.ResponsibleName" type="text" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" />
+                            <div class="invalid-feedback">Ingrese un nombre válido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.ResponsiblePhone" class="form-label">Tel. Responsable</label>
+                            <input asp-for="Patient.ResponsiblePhone" type="tel" class="form-control"
+                                   pattern="^((3\d{9})|(6\d{6,7}))$" />
+                            <div class="invalid-feedback">Teléfono inválido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.CompanionName" class="form-label">Nombre Acompañante</label>
+                            <input asp-for="Patient.CompanionName" type="text" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" />
+                            <div class="invalid-feedback">Ingrese un nombre válido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Patient.CompanionPhone" class="form-label">Tel. Acompañante</label>
+                            <input asp-for="Patient.CompanionPhone" type="tel" class="form-control"
+                                   pattern="^((3\d{9})|(6\d{6,7}))$" />
+                            <div class="invalid-feedback">Teléfono inválido.</div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-arrow-up-circle"></i> Actualizar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="statusForm" method="post" asp-page-handler="UpdateStatus">
+                    <input type="hidden" asp-for="PatientStatusDto.IdPatient" id="idPatientInput" />
+                    <input type="hidden" asp-for="PatientStatusDto.Status" id="statusInput" />
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">Cambiar Estado</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <p>
+                            ¿Está seguro de cambiar el estado del paciente
+                            <strong><span id="modalPatientName"></span></strong>?
+                        </p>
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Sí</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> No</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#tablePatients').DataTable({
+            language: {
+              url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+            },
+            scrollY: '700px',
+            scrollCollapse: true
+        });
+
+        $('#statusModal').on('show.bs.modal', function (event) {
+            const button = $(event.relatedTarget);
+            const id = button.data('id');
+            const name = button.data('name');
+            const status = button.data('status');
+
+            $('#idPatientInput').val(id);
+            $('#modalPatientName').text(name);
+            $('#statusInput').val(!status);
+        });
+
+        $('#createForm').on('submit', function (e) {
+            const form = this;
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            $(form).addClass('was-validated');
+        });
+
+        $('#createModal').on('hidden.bs.modal', function () {
+            const form = $('#createForm');
+            form[0].reset();
+            form.find('.form-control').removeClass('is-invalid is-valid');
+            form.find('.invalid-feedback').hide();
+            form.removeClass('was-validated');
+        });
+
+        $('#editForm').on('submit', function (e) {
+            const form = this;
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            $(form).addClass('was-validated');
+        });
+
+        $('#editModal').on('hidden.bs.modal', function () {
+            const form = $('#editForm');
+            form[0].reset();
+            form.find('.form-control').removeClass('is-invalid is-valid');
+            form.find('.invalid-feedback').hide();
+            form.removeClass('was-validated');
+        });
+
+        $('#birthDateC').on('change', function () {
+            const birthDate = new Date($(this).val());
+            const today = new Date();
+
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            const dayDiff = today.getDate() - birthDate.getDate();
+
+            if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+                age--;
+            }
+
+            $('#ageC').val((birthDate && age >= 0) ? age : '');
+        });
+
+        $('#birthDateE').on('change', function () {
+            const birthDate = new Date($(this).val());
+            const today = new Date();
+
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            const dayDiff = today.getDate() - birthDate.getDate();
+
+            if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+                age--;
+            }
+
+            $('#ageE').val((birthDate && age >= 0) ? age : '');
+        });
+
+        $('.edit-btn').click(function() {
+            var patientId = $(this).data('id');
+
+            $.ajax({
+                url: '@Url.Page("/Patients/Index", "LoadPatient")',
+                method: 'GET',
+                data: { id: patientId },
+                success: function(data) {
+                    if (data.error) {
+                        alert(data.message);
+                        return;
+                    }
+
+                    $('input[name="Patient.IdPatient"]').val(patientId);
+                    $('select[name="Patient.IdDocumentType"]').val(data.idDocumentType);
+                    $('input[name="Patient.DocumentNumber"]').val(data.documentNumber);
+                    $('input[name="Patient.FirstName"]').val(data.firstName);
+                    $('input[name="Patient.LastName"]').val(data.lastName);
+                    $('input[name="Patient.Email"]').val(data.email);
+                    $('input[name="Patient.Phone"]').val(data.phone);
+                    $('input[name="Patient.Address"]').val(data.address);
+                    $('input[name="Patient.BirthDate"]').val(data.birthDate ? data.birthDate.split('T')[0] : '');
+                    $('input[name="Patient.Age"]').val(data.age);
+                    $('select[name="Patient.IdGender"]').val(data.idGender);
+                    $('select[name="Patient.IdMaritalStatus"]').val(data.idMaritalStatus);
+                    $('input[name="Patient.Occupation"]').val(data.occupation || '');
+                    $('input[name="Patient.Eps"]').val(data.eps || '');
+                    $('select[name="Patient.IdResponsibleRelationship"]').val(data.idResponsibleRelationship);
+                    $('select[name="Patient.IdLinkageType"]').val(data.idLinkageType);
+                    $('input[name="Patient.ResponsibleName"]').val(data.responsibleName || '');
+                    $('input[name="Patient.ResponsiblePhone"]').val(data.responsiblePhone || '');
+                    $('input[name="Patient.CompanionName"]').val(data.companionName || '');
+                    $('input[name="Patient.CompanionPhone"]').val(data.companionPhone || '');
+                },
+                error: function(xhr, status, error) {
+                    alert('Error al cargar datos del paciente.');
+                }
+            });
+        });
+    });
+</script>

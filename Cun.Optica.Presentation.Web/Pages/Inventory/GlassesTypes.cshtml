@@ -1,0 +1,304 @@
+﻿@page
+@model Cun.Optica.Presentation.Web.Pages.Inventory.GlassesTypeModel
+@{
+    ViewData["Title"] = "Gestión de Monturas";
+}
+<div class="container-fluid justify-content-center align-items-center">
+    <h2 class="mb-4">Listados de Tipos de Montura</h2>
+
+    @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @Model.SuccessMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @Model.ErrorMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#createGlassesModal">
+        <i class="bi bi-receipt"></i> Crear Tipo Montura
+    </button>
+
+    <div class="table-responsive">
+        <table id="glassesTable" class="table table-bordered table-striped text-lg-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripcion</th>
+                    <th>Precio</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var glasses in Model.GlassesTypes)
+                {
+                    <tr>
+                        <td>@glasses.Name</td>
+                        <td>@glasses.Description</td>
+                        <td>@glasses.Price.ToString("C0")</td>
+                        <td>
+                            @if (glasses.Status)
+                            {
+                                <h5><span class="badge rounded-pill bg-success">Activo</span></h5>
+                            }
+                            else
+                            {
+                                <h5><span class="badge rounded-pill bg-danger">Inactivo</span></h5>
+                            }
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-primary btnEdit" data-bs-toggle="modal" data-bs-target="#updateGlassesModal"
+                                    data-id="@glasses.IdGlassesType">
+                                <i class="bi bi-pencil-square"></i> Editar
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="modal fade" id="createGlassesModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <form id="glassesForm" class="needs-validation" novalidate method="post" asp-page-handler="Create" enctype="multipart/form-data">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Nuevo Tipo Montura</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body row g-3">
+                        <div class="col-md-12">
+                            <div class="col-md-12">
+                                <label asp-for="NewGlassesType.Name" class="form-label">Nombre Tipo Montura</label>
+                                <input asp-for="NewGlassesType.Name" class="form-control" type="text" required />
+                                <div class="invalid-feedback">Ingrese un nombre válido.</div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label asp-for="NewGlassesType.Description" class="form-label">Descripción</label>
+                                <textarea asp-for="NewGlassesType.Description" class="form-control textD" style="resize: none;" rows="5" maxlength="250" required></textarea>
+                                <small id="counterCharactersD" class="text-muted float-end">0/250</small>
+                                <div class="invalid-feedback">Ingrese una descripción.</div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label asp-for="NewGlassesType.Price" class="form-label">Valor Lente</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" asp-for="NewGlassesType.Price" min="0" step="1000" />
+                                    <div class="invalid-feedback">El valor de la montura debe ser mayor a $1.000.</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label asp-for="NewGlassesType.Status" class="form-label">Activo</label>
+                                <div class="form-check d-flex flex-column align-items-start">
+                                    <input asp-for="NewGlassesType.Status" class="form-check-input mb-2" type="checkbox" checked />
+                                    <div class="invalid-feedback">Debe marcar esta opción.</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label">Imagen del Producto</label>
+                                <input type="file" class="form-control" asp-for="ImageGlasses" accept=".jpg,.jpeg,.png" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Guardar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="updateGlassesModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <form id="glassesUpdateForm" class="needs-validation" novalidate method="post" asp-page-handler="Update" enctype="multipart/form-data">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Editar Tipo Montura</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body row g-3">
+                        <div class="col-md-12">
+                            <input type="hidden" asp-for="GlassesType.IdGlassesType" value="@Model.GlassesType.IdGlassesType" />
+
+                            <div class="col-md-12">
+                                <label asp-for="GlassesType.Name" class="form-label">Nombre Tipo Montura</label>
+                                <input asp-for="GlassesType.Name" class="form-control" type="text" required />
+                                <div class="invalid-feedback">Ingrese un nombre válido.</div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label asp-for="GlassesType.Description" class="form-label">Descripcion</label>
+                                <textarea asp-for="GlassesType.Description" class="form-control textU" style="resize: none;" rows="5" maxlength="250" required></textarea>
+                                <small id="counterCharactersU" class="text-muted float-end">0/250</small>
+                                <div class="invalid-feedback">Ingrese una descripción.</div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label asp-for="GlassesType.Price" class="form-label">Valor Lente</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" asp-for="GlassesType.Price" min="0" step="1000" />
+                                    <div class="invalid-feedback">El valor de la montura debe ser mayor a $1.000.</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label asp-for="GlassesType.Status" class="form-label">Activo</label>
+                                <div class="form-check d-flex flex-column align-items-start">
+                                    <input asp-for="GlassesType.Status" class="form-check-input mb-2" type="checkbox" />
+                                    <div class="invalid-feedback">Debe marcar esta opción.</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label">Imagen del Producto</label>
+                                <input type="file" class="form-control" asp-for="ImageGlasses" accept=".jpg,.jpeg,.png" />
+                            </div>
+
+                            <br />
+                            <div id="imageContainer" class="text-center"></div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Guardar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="imagePreviewModal" tabindex="-1" aria-labelledby="imagePreviewLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content bg-dark">
+                <div class="modal-body p-0 text-center">
+                    <img id="expandedImage" src="" class="img-fluid rounded" style="max-height: 90vh;" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#glassesTable').DataTable({
+            language: {
+                url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+            },
+            scrollY: '700px',
+            scrollCollapse: true
+        });
+
+        $('#glassesForm').on('submit', function (e) {
+            const form = this;
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            $(form).addClass('was-validated');
+        });
+
+        $('#createGlassesModal').on('hidden.bs.modal', function () {
+            const form = $('#glassesForm');
+            form[0].reset();
+            form.find('.form-control').removeClass('is-invalid is-valid');
+            form.find('.invalid-feedback').hide();
+            form.removeClass('was-validated');
+        });
+
+         $('#glassesUpdateForm').on('submit', function (e) {
+            const form = this;
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            $(form).addClass('was-validated');
+        });
+
+         $('#updateGlassesModal').on('hidden.bs.modal', function () {
+            const form = $('#glassesUpdateForm');
+            form[0].reset();
+            form.find('.form-control').removeClass('is-invalid is-valid');
+            form.find('.invalid-feedback').hide();
+            form.removeClass('was-validated');
+        });
+
+        $('.textD').on('input', function () {
+            updateCharacterCounter(this, '#counterCharactersD');
+        });
+
+         $('.textU').on('input', function () {
+            updateCharacterCounter(this, '#counterCharactersU');
+        });
+
+        $('.btnEdit').click(function() {
+            var id = $(this).data('id');
+
+            $.ajax({
+                url: '@Url.Page("/Inventory/GlassesTypes", "LoadDataGlasses")',
+                method: 'GET',
+                data: { idGlassesType: id },
+                success: function(data) {
+                    if (data.error) {
+                        alert(data.message);
+                        return;
+                    }
+
+                    $('input[name="GlassesType.IdGlassesType"]').val(id);
+                    $('input[name="GlassesType.Name"]').val(data.name);
+                    $('textarea[name="GlassesType.Description"]').val(data.description);
+                    $('input[name="GlassesType.Price"]').val(data.price);
+                    $('input[name="GlassesType.Status"]').prop('checked', data.status === true);
+
+                    if (data.images.length > 0)
+                    {
+                        const imgHtml = `<img id="previewableImage" src="data:${data.images[0].imageType};base64,${data.images[0].image}" class="img-fluid mt-2 border" style="max-height:200px;" />`;
+                        $("#imageContainer").html(imgHtml);
+
+                        $(document).on("click", "#previewableImage", function () {
+                            const src = $(this).attr("src");
+                            $("#expandedImage").attr("src", src);
+                            $("#imagePreviewModal").modal("show");
+                        });
+
+                        updateCharacterCounter('.textU', '#counterCharactersU');
+                    }
+                    else
+                    {
+                        $("#imageContainer").html("<p class='text-muted'>Sin foto producto.</p>");
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('Error al cargar datos del tipo de lente.');
+                }
+            });
+        });
+    });
+
+    function updateCharacterCounter(selector, counterSelector, max = 250) {
+        const current = $(selector).val().length;
+        $(counterSelector).text(`${current}/${max}`);
+    }
+</script>

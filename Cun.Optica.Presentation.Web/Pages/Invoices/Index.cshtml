@@ -1,0 +1,231 @@
+﻿@page
+@model Cun.Optica.Presentation.Web.Pages.Invoices.IndexModel
+@{
+    ViewData["Title"] = "Facturas";
+}
+<div class="container-fluid justify-content-center align-items-center">
+    <h2 class="mb-4">Listado de Facturas</h2>
+
+    @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @Model.SuccessMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @Model.ErrorMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    <div class="table-responsive">
+        <table id="invoicesTable" class="table table-bordered table-striped text-lg-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Tipo Dococumento</th>
+                    <th>Documento</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Fecha</th>
+                    <th>Método de Pago</th>
+                    <th>Total</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var invoice in Model.Invoices)
+                {
+                    <tr>
+                        <td>@invoice.Patients!.DocumentType</td>
+                        <td>@invoice.Patients!.DocumentNumber</td>
+                        <td>@($"{invoice.Patients!.FirstName} {invoice.Patients!.LastName}")</td>
+                        <td>@invoice.Patients!.Email</td>
+                        <td>@invoice.Patients!.Phone</td>
+                        <td>@invoice.CreateDate.ToShortDateString()</td>
+                        <td>@invoice.PaymentMethods?.Name</td>
+                        <td>@invoice.TotalAmount.ToString("C0")</td>
+                        <td>
+                            <button class="btn btn-link btn-sm btnInvoice" data-bs-toggle="modal" data-bs-target="#invoiceDetailModal"
+                                    data-patient="@invoice.IdPatient" data-invoice="@invoice.IdInvoice">
+                                <i class="bi bi-eye"></i> Ver Detalle
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="modal fade" id="invoiceDetailModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="invoiceIdTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0" id="contentInvoice">
+                    <div class="border rounded shadow bg-white" style="font-family: 'Segoe UI', sans-serif; max-width: 800px; margin: auto;">
+                        <div class="text-center border-bottom p-3">
+                            <i class="bi bi-eyeglasses display-1 text-primary mb-3"></i>
+                            <h4 class="mb-0">Óptica Visión FJOS</h4>
+                            <small class="text-muted">Cuidando tu visión con calidad</small>
+                        </div>
+                        <div class="px-4 py-3" style="font-size: 0.95rem;">
+                            <div class="mb-2"><strong>Factura #:</strong> <span id="invoiceId"></span></div>
+                            <div class="row mb-2">
+                                <div class="col-md-6"><strong>Paciente:</strong> <span id="patientName"></span></div>
+                                <div class="col-md-6"><strong>Documento:</strong> <span id="patientDocument"></span></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-6"><strong>Dirección:</strong> <span id="patientAddress"></span></div>
+                                <div class="col-md-6"><strong>Teléfono:</strong> <span id="patientPhone"></span></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-6"><strong>Edad:</strong> <span id="patientAge"></span> años</div>
+                                <div class="col-md-6"><strong>Fecha de nacimiento:</strong> <span id="birthDate"></span></div>
+                            </div>
+                            <div class="mb-3"><strong>Fecha de emisión:</strong> <span id="invoiceDate"></span></div>
+
+                            <hr>
+
+                            <div class="row mb-2">
+                                <div class="col-md-6"><strong>Tipo de Lente:</strong> <span id="lensType"></span></div>
+                                <div class="col-md-6"><strong>Tipo de Montura:</strong> <span id="glassesType"></span></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-6"><strong>Precio Lente:</strong> <span id="lensPrice"></span></div>
+                                <div class="col-md-6"><strong>Precio Montura:</strong> <span id="glassesPrice"></span></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-6"><strong>Precio Consulta:</strong> <span id="consultationFee"></span></div>
+                                <div class="col-md-6"><strong>Método de Pago:</strong> <span id="paymentMethod"></span></div>
+                            </div>
+
+
+                            <div class="text-center my-4">
+                                <h4 class="text-success fw-bold">Total a pagar: <span id="invoiceTotal"></span></h4>
+                            </div>
+
+                            <hr>
+                            <div class="mb-2"><strong>Comprobante de Pago:</strong></div>
+                            <div id="paymentProofImageContainer" class="text-center"></div>
+                        </div>
+                        <div class="border-top text-center py-2">
+                            <small class="text-muted">Gracias por confiar en Óptica Visión FJOS</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-primary" onclick="downloadInvoice()"><i class="bi bi-download"></i> Descargar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="imagePreviewModal" tabindex="-1" aria-labelledby="imagePreviewLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content bg-dark">
+                <div class="modal-body p-0 text-center">
+                    <img id="expandedImage" src="" class="img-fluid rounded" style="max-height: 90vh;" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            $('#invoicesTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+                },
+                scrollY: '700px',
+                scrollCollapse: true
+            });
+
+            $('.btnInvoice').click(function() {
+                var patient = $(this).data('patient');
+                var invoice = $(this).data('invoice');
+
+                $.ajax({
+                    url: '@Url.Page("/Invoices/Index", "LoadDataInvoicen")',
+                    method: 'GET',
+                    data: { idPatient: patient, idInvoice: invoice },
+                    success: function(invoice) {
+                        if (invoice.error) {
+                            alert(invoice.message);
+                            return;
+                        }
+
+                        $("#invoiceId").text(invoice.idInvoice);
+                        $("#invoiceIdTitle").text(`Detalle de Factura (#${invoice.idInvoice})`);
+                        $("#invoiceDate").text(new Date(invoice.createDate).toLocaleDateString());
+                        $("#patientName").text(`${invoice.patients?.firstName} ${invoice.patients?.lastName}`);
+                        $("#patientDocument").text(`${invoice.patients?.documentType} ${invoice.patients?.documentNumber}`);
+                        $("#patientAddress").text(invoice.patients?.address || "N/A");
+                        $("#patientPhone").text(invoice.patients?.phone || "N/A");
+                        $("#patientAge").text(invoice.patients?.age || "N/A");
+                        $("#birthDate").text(new Date(invoice.patients?.birthDate).toLocaleDateString());
+
+                        $("#lensType").text(invoice.lensTypes?.name || "N/A");
+                        $("#lensPrice").text(`$${invoice.lensTypes?.price?.toLocaleString() || "0"}`);
+                        $("#glassesType").text(invoice.glassesTypes?.name || "N/A");
+                        $("#glassesPrice").text(`$${invoice.glassesTypes?.price?.toLocaleString() || "0"}`);
+
+                        $("#consultationFee").text(`$${invoice.consultationFee?.toLocaleString() || "0"}`);
+                        $("#paymentMethod").text(invoice.paymentMethods?.name || "N/A");
+                        $("#invoiceTotal").text(`$${invoice.totalAmount?.toLocaleString() || "0"}`);
+
+                        if (invoice.paymentProofImage)
+                        {
+                            const imgHtml = `<img id="previewableImage" src="data:${invoice.imageType};base64,${invoice.paymentProofImage}" class="img-fluid mt-2 border" style="max-height: 450px;" />`;
+                            $("#paymentProofImageContainer").html(imgHtml);
+
+                            $(document).on("click", "#previewableImage", function () {
+                                const src = $(this).attr("src");
+                                $("#expandedImage").attr("src", src);
+                                $("#imagePreviewModal").modal("show");
+                            });
+                        }
+                        else
+                        {
+                            $("#paymentProofImageContainer").html("<p class='text-muted'>Sin comprobante.</p>");
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        alert('Error al cargar datos de la factura.');
+                    }
+                });
+            });
+        });
+
+        function downloadInvoice() {
+            const element = document.getElementById("contentInvoice");
+
+            html2canvas(element, { backgroundColor: "#ffffff", scale: 2 }).then(canvas => {
+                const imgData = canvas.toDataURL("image/png");
+                const pdf = new jspdf.jsPDF("p", "mm", "a4");
+
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const imgProps = pdf.getImageProperties(imgData);
+                const pdfWidth = pageWidth * 0.9;
+                const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+                const marginX = (pageWidth - pdfWidth) / 2;
+                const marginY = 20;
+
+                pdf.addImage(imgData, "PNG", marginX, marginY, pdfWidth, pdfHeight);
+                pdf.save(`Invoice_${$("#invoiceId").text()}.pdf`);
+            });
+        }
+
+    </script>
+</div>

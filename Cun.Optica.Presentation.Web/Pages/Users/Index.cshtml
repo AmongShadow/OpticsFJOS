@@ -1,0 +1,527 @@
+﻿@page
+@model Cun.Optica.Presentation.Web.Pages.Users.IndexModel
+@{
+    ViewData["Title"] = "Gestión de Usuarios";
+}
+
+<div class="container-fluid justify-content-center align-items-center">
+    @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @Model.SuccessMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @Model.ErrorMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    <h2 class="mb-4">Gestión de Usuarios</h2>
+
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#modalCreateUser">
+        <i class="bi bi-person-plus"></i> Crear Usuario
+    </button>
+
+    <div class="table-responsive">
+        <table id="tblUsers" class="table table-bordered table-striped text-lg-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Tipo Documento</th>
+                    <th>Documento</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td>@user.DocumentType</td>
+                        <td>@user.DocumentNumber</td>
+                        <td>@($"{user.FirstName} {user.LastName}")</td>
+                        <td>@user.Email</td>
+                        <td>@user.ProfileName</td>
+                        <td>
+                            @if (user.Status)
+                            {
+                                <h5><span class="badge rounded-pill bg-success">Activo</span></h5>
+                            }
+                            else
+                            {
+                                <h5><span class="badge rounded-pill bg-danger">Inactivo</span></h5>
+                            }
+                        </td>
+                        <td>
+                            @if (user.Status)
+                            {
+                                <button class="btn btn-sm btn-primary edit-btn" data-bs-toggle="modal" data-bs-target="#modalEditUser"
+                                        data-id="@user.IdUser" data-document="@user.DocumentNumber">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                </button>
+
+                                <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#modalChangePassword"
+                                        data-document="@user.DocumentNumber" data-name="@($"{user.FirstName} {user.LastName}")">
+                                    <i class="bi bi-key"></i> Cambiar Contraseña
+                                </button>
+
+                                <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#modalChangeProfile"
+                                        data-document="@user.DocumentNumber">
+                                    <i class="bi bi-person-lines-fill"></i> Cambiar Perfil
+                                </button>
+                            }
+
+                            <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#statusModal"
+                                    data-document="@user.DocumentNumber" data-status="@user.Status.ToString().ToLower()" data-name="@($"{user.FirstName} {user.LastName}")">
+                                <i class="bi bi-arrow-repeat"></i> Cambiar Estado
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="modal fade" id="modalCreateUser" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form id="formCreateUser" class="needs-validation" novalidate method="post" asp-page-handler="Create">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Crear Usuario</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body row">
+                        <div class="col-md-6">
+                            <label asp-for="NewUser.IdDocumentType" class="form-label">Tipo Documento</label>
+                            <select asp-for="NewUser.IdDocumentType" class="form-select" asp-items="Model.DocumentTypes" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un tipo de documento.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewUser.DocumentNumber" class="form-label">No. Documento</label>
+                            <input asp-for="NewUser.DocumentNumber" class="form-control" type="number" min="0" required />
+                            <div class="invalid-feedback">Ingrese un número de documento válido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewUser.FirstName" class="form-label">Nombres</label>
+                            <input asp-for="NewUser.FirstName" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" required />
+                            <div class="invalid-feedback">Solo letras y un espacio entre palabras.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewUser.LastName" class="form-label">Apellidos</label>
+                            <input asp-for="NewUser.LastName" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" required />
+                            <div class="invalid-feedback">Solo letras y un espacio entre palabras.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewUser.Email" class="form-label">Correo</label>
+                            <input asp-for="NewUser.Email" class="form-control" type="email" required />
+                            <div class="invalid-feedback">Ingrese un correo electrónico válido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewUser.Profile" class="form-label">Perfil</label>
+                            <select asp-for="NewUser.Profile" class="form-select" asp-items="Model.Profiles" id="selectProfileC" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un perfil.</div>
+                        </div>
+
+                        <div id="secretKeyContainerC" class="col-md-6 d-none">
+                            <label asp-for="NewUser.SecretKey" class="form-label">Contraseña Secreta</label>
+                            <div class="input-group">
+                                <input asp-for="NewUser.SecretKey" class="form-control" type="password" id="secretKeyC" />
+                                <span class="input-group-text password-toggle">
+                                    <i class="bi bi-eye" id="toggleIconC"></i>
+                                </span>
+                                <div class="invalid-feedback">Campo obligatorio para Superadministrador.</div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Guardar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalEditUser" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form id="formEditUser" class="needs-validation" novalidate method="post" asp-page-handler="Update">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Editar Usuario</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body row">
+                        <input type="hidden" asp-for="UserData.IdUser" id="idUserE" />
+
+                        <div class="col-md-6">
+                            <label asp-for="UserData.IdDocumentType" class="form-label">Tipo Documento</label>
+                            <select asp-for="UserData.IdDocumentType" class="form-select" asp-items="Model.DocumentTypes" required disabled>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un tipo de documento.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="UserData.DocumentNumber" class="form-label">No. Documento</label>
+                            <input asp-for="UserData.DocumentNumber" class="form-control" type="number" min="0" required readonly/>
+                            <div class="invalid-feedback">Ingrese un número de documento válido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="UserData.FirstName" class="form-label">Nombres</label>
+                            <input asp-for="UserData.FirstName" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" required />
+                            <div class="invalid-feedback">Solo letras y un espacio entre palabras.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="UserData.LastName" class="form-label">Apellidos</label>
+                            <input asp-for="UserData.LastName" class="form-control"
+                                   pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?: [A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$" required />
+                            <div class="invalid-feedback">Solo letras y un espacio entre palabras.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="UserData.Email" class="form-label">Correo</label>
+                            <input asp-for="UserData.Email" class="form-control" type="email" required />
+                            <div class="invalid-feedback">Ingrese un correo electrónico válido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="UserData.Profile" class="form-label">Perfil</label>
+                            <select asp-for="UserData.Profile" class="form-select" asp-items="Model.Profiles" id="selectProfileE" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un perfil.</div>
+                        </div>
+
+                        <div id="secretKeyContainerE" class="col-md-6 d-none">
+                            <label asp-for="UserData.SecretKey" class="form-label">Contraseña Secreta</label>
+                            <div class="input-group">
+                                <input asp-for="UserData.SecretKey" class="form-control" type="password" id="secretKeyE" />
+                                <span class="input-group-text password-toggle">
+                                    <i class="bi bi-eye" id="toggleIconE"></i>
+                                </span>
+                                <div class="invalid-feedback">Campo obligatorio para Superadministrador.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-arrow-up-circle"></i> Actualizar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalChangePassword" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="formChangePassword" class="needs-validation" novalidate method="post" asp-page-handler="UpdatePassword">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Cambiar Contraseña</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <input type="hidden" asp-for="UserData.DocumentNumber" id="documentCP" />
+                        <p>
+                            ¿Está seguro de reiniciar la contraseña del usuario
+                            <strong><span id="modalUserNameCP"></span></strong>?
+                        </p>
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Sí</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> No</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalChangeProfile" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="formChangeProfile" class="needs-validation" novalidate method="post" asp-page-handler="UpdateProfile">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Cambiar Perfil de Usuario</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" asp-for="UserData.DocumentNumber" id="documentCPro" />
+
+                        <div class="mb-3">
+                            <label asp-for="UserData.Profile" class="form-label">Perfil</label>
+                            <select asp-for="UserData.Profile" class="form-select" asp-items="Model.Profiles" id="selectProfileCP" required>
+                                <option value="">-- Seleccione --</option>
+                            </select>
+                            <div class="invalid-feedback">Seleccione un perfil.</div>
+                        </div>
+
+                        <div id="secretKeyContainerCP" class="md-3 d-none">
+                            <label asp-for="UserData.SecretKey" class="form-label">Contraseña Secreta</label>
+                            <div class="input-group">
+                                <input asp-for="UserData.SecretKey" class="form-control" type="password" id="secretKeyCP" />
+                                <span class="input-group-text password-toggle">
+                                    <i class="bi bi-eye" id="toggleIconCP"></i>
+                                </span>
+                                <div class="invalid-feedback">Campo obligatorio para Superadministrador.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-arrow-up-circle"></i> Actualizar Perfil</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="statusForm" method="post" asp-page-handler="UpdateStatus">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Cambiar Estado</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <input type="hidden" asp-for="UserData.DocumentNumber" id="document" />
+                        <input type="hidden" asp-for="UserData.Status" id="status" />
+
+                        <p>
+                            ¿Está seguro de cambiar el estado del usuario
+                            <strong><span id="modalUserName"></span></strong>?
+                        </p>
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Sí</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> No</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#tblUsers').DataTable({
+            language: {
+              url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+            },
+            scrollY: '700px',
+            scrollCollapse: true
+        });
+
+        $('#modalChangePassword').on('show.bs.modal', function (event) {
+            const button = $(event.relatedTarget);
+            const document = button.data('document');
+            const name = button.data('name');
+
+            $('#documentCP').val(document);
+            $('#modalUserNameCP').text(name);
+        });
+
+        $('#modalChangeProfile').on('show.bs.modal', function (event) {
+            const button = $(event.relatedTarget);
+            const document = button.data('document');
+
+            $('#documentCPro').val(document);
+        });
+
+        $('#statusModal').on('show.bs.modal', function (event) {
+            const button = $(event.relatedTarget);
+            const document = button.data('document');
+            const name = button.data('name');
+            const status = button.data('status');
+
+            $('#modalUserName').text(name);
+            $('#status').val(!status);
+            $('#document').val(document);
+        });
+
+        $('#formCreateUser').on('submit', function (e) {
+            const form = this;
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            $(form).addClass('was-validated');
+        });
+
+        $('#modalCreateUser').on('hidden.bs.modal', function () {
+            const form = $('#formCreateUser');
+            form[0].reset();
+            form.find('.form-control').removeClass('is-invalid is-valid');
+            form.find('.invalid-feedback').hide();
+            form.removeClass('was-validated');
+        });
+
+        $('#toggleIconC').on('click', function () {
+            const passwordInput = $('#secretKeyC');
+            const type = passwordInput.attr('type') === 'password' ? 'text' : 'password';
+            passwordInput.attr('type', type);
+            $(this).toggleClass('bi-eye bi-eye-slash');
+        });
+
+        $('#formEditUser').on('submit', function (e) {
+            const form = this;
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            $(form).addClass('was-validated');
+        });
+
+        $('#modalEditUser').on('hidden.bs.modal', function () {
+            const form = $('#formEditUser');
+            form[0].reset();
+            form.find('.form-control').removeClass('is-invalid is-valid');
+            form.find('.invalid-feedback').hide();
+            form.removeClass('was-validated');
+        });
+
+        $('#toggleIconE').on('click', function () {
+            const passwordInput = $('#secretKeyE');
+            const type = passwordInput.attr('type') === 'password' ? 'text' : 'password';
+            passwordInput.attr('type', type);
+            $(this).toggleClass('bi-eye bi-eye-slash');
+        });
+
+        $('#formChangePassword').on('submit', function (e) {
+            const form = this;
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            $(form).addClass('was-validated');
+        });
+
+        $('#modalChangePassword').on('hidden.bs.modal', function () {
+            const form = $('#formChangePassword');
+            form[0].reset();
+            form.find('.form-control').removeClass('is-invalid is-valid');
+            form.find('.invalid-feedback').hide();
+            form.removeClass('was-validated');
+        });
+
+        $('#formChangeProfile').on('submit', function (e) {
+            const form = this;
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            $(form).addClass('was-validated');
+        });
+
+        $('#modalChangeProfile').on('hidden.bs.modal', function () {
+            const form = $('#formChangeProfile');
+            form[0].reset();
+            form.find('.form-control').removeClass('is-invalid is-valid');
+            form.find('.invalid-feedback').hide();
+            form.removeClass('was-validated');
+        });
+
+        $('#toggleIconCP').on('click', function () {
+            const passwordInput = $('#secretKeyCP');
+            const type = passwordInput.attr('type') === 'password' ? 'text' : 'password';
+            passwordInput.attr('type', type);
+            $(this).toggleClass('bi-eye bi-eye-slash');
+        });
+
+        $('#selectProfileC').on('change', function () {
+            const selectedRole = $(this).val();
+            if (selectedRole === "1") {
+                $('#secretKeyContainerC').removeClass('d-none');
+                $('#secretKeyC').attr('required', true);
+            } else {
+                $('#secretKeyContainerC').addClass('d-none');
+                $('#secretKeyC').removeAttr('required');
+            }
+        });
+
+        $('#selectProfileE').on('change', function () {
+            const selectedRole = $(this).val();
+            if (selectedRole === "1") {
+                $('#secretKeyContainerE').removeClass('d-none');
+                $('#secretKeyE').attr('required', true);
+            } else {
+                $('#secretKeyContainerE').addClass('d-none');
+                $('#secretKeyE').removeAttr('required');
+            }
+        });
+
+        $('#selectProfileCP').on('change', function () {
+            const selectedRole = $(this).val();
+            if (selectedRole === "1") {
+                $('#secretKeyContainerCP').removeClass('d-none');
+                $('#secretKeyCP').attr('required', true);
+            } else {
+                $('#secretKeyContainerCP').addClass('d-none');
+                $('#secretKeyCP').removeAttr('required');
+            }
+        });
+
+        $('.edit-btn').click(function() {
+            const document = $(this).data('document');
+
+            $.ajax({
+                url: '@Url.Page("/Users/Index", "LoadUser")',
+                method: 'GET',
+                data: { numberDocument: document },
+                success: function(data) {
+                    if (data.error) {
+                        alert(data.message);
+                        return;
+                    }
+
+                    $('input[name="UserData.IdUser"]').val(data.idUser);
+                    $('select[name="UserData.IdDocumentType"]').val(data.idDocumentType);
+                    $('input[name="UserData.DocumentNumber"]').val(data.documentNumber);
+                    $('input[name="UserData.FirstName"]').val(data.firstName);
+                    $('input[name="UserData.LastName"]').val(data.lastName);
+                    $('input[name="UserData.Email"]').val(data.email);
+                    $('select[name="UserData.Profile"]').val(data.profile);
+
+                    if (data.profile === 1) {
+                        $('#secretKeyContainerE').removeClass('d-none');
+                        $('#secretKeyE').attr('required', true);
+                    } else {
+                        $('#secretKeyContainerE').addClass('d-none');
+                        $('#secretKeyE').removeAttr('required');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('Error al cargar datos del usuario.');
+                }
+            });
+        });
+
+    });
+</script>

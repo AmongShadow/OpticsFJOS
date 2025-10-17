@@ -1,0 +1,8 @@
+﻿namespace Cun.Optica.Presentation.Web.Models.Account
+{
+    public class LoginDto
+    {
+        public string? Email { get; set; }
+        public string? Password { get; set; }
+    }
+}

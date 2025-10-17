@@ -1,0 +1,101 @@
+﻿@{
+    Layout = null;
+    var userName = Context.Session.GetString("Name");
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Cun.Optica</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+</head>
+<body>
+    <div id="sidebar">
+        <button id="toggleSidebarBtn" title="Minimizar"><i class="bi bi-list"></i></button>
+
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="/Home/Index"  title="Inicio">
+                    <i class="bi bi-house"></i><span class="link-text">Home</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="collapse" href="#catalogSubmenu" role="button" title="Catálogo" >
+                    <i class="bi bi-bookmarks"></i><span class="link-text">Catálogo</span><i class="bi bi-caret-down ms-auto"></i>
+                </a>
+                <ul class="collapse list-unstyled" id="catalogSubmenu">
+                    <li><a class="nav-link" href="/Catalog/Profiles" title="Perfiles"><i class="bi bi-person-badge"></i><span class="link-text">Perfiles</span></a></li>
+                    <li><a class="nav-link" href="/Catalog/DocumentTypes" title="Tipos Documento"><i class="bi bi-file-earmark-text"></i><span class="link-text">Tipos Documento</span></a></li>
+                    <li><a class="nav-link" href="/Catalog/MaritalStatus" title="Estado Civil"><i class="bi bi-heart"></i><span class="link-text">Estado Civil</span></a></li>
+                    <li><a class="nav-link" href="/Catalog/Genders" title="Género"><i class="bi bi-gender-trans"></i><span class="link-text">Género</span></a></li>
+                    <li><a class="nav-link" href="/Catalog/LinkageTypes" title="Tipo de Vinculación"><i class="bi bi-person-lines-fill"></i><span class="link-text">Vinculación</span></a></li>
+                    <li><a class="nav-link" href="/Catalog/Relationships" title="Parentesco"><i class="bi bi-people"></i><span class="link-text">Parentesco</span></a></li>
+                    <li><a class="nav-link" href="/Catalog/PaymentMethods" title="Métodos de Pago"><i class="bi bi-credit-card"></i><span class="link-text">Métodos de Pago</span></a></li>
+                </ul>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="collapse" href="#inventorySubmenu" role="button" title="Inventario">
+                    <i class="bi bi-box-seam"></i><span class="link-text">Inventario</span><i class="bi bi-caret-down ms-auto"></i>
+                </a>
+                <ul class="collapse list-unstyled" id="inventorySubmenu">
+                    <li><a class="nav-link" href="/Inventory/LensTypes" title="Tipo de Lente"><i class="bi bi-eye"></i><span class="link-text">Tipo Lente</span></a></li>
+                    <li><a class="nav-link" href="/Inventory/GlassesTypes" title="Tipo de Montura"><i class="bi bi-pc-display-horizontal"></i><span class="link-text">Tipo Montura</span></a></li>
+                </ul>
+            </li>
+
+            <li class="nav-item"><a class="nav-link" href="/Patients/Index" title="Pacientes"><i class="bi bi-people"></i><span class="link-text">Pacientes</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="/Invoices/Index" title="Facturas"><i class="bi bi-receipt"></i><span class="link-text">Facturas</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="/Prescriptions/Index" title="Prescripciones" ><i class="bi bi-file-medical"></i><span class="link-text">Prescripciones</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="/Users/Index" title="Usuarios" ><i class="bi bi-person-circle"></i><span class="link-text">Usuarios</span></a></li>
+        </ul>
+
+        <div class="user-info">
+            <i class="bi bi-person-circle fs-4" title="Usuario"></i>
+            <span class="user-name">@userName</span>
+
+            <button class="logout-btn ms-auto" onclick="logout()" title="Cerrar sesión"><i class="bi bi-box-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <div id="content">
+        @RenderBody()
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#toggleSidebarBtn').on('click', function () {
+                $('#sidebar').toggleClass('collapsed');
+            });
+
+            window.logout = function () {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.href = '/Account/Logout';
+            };
+
+            setTimeout(() => {
+                const alert = document.querySelector('.alert');
+                if (alert) {
+                    alert.classList.remove('show');
+                    alert.classList.add('fade');
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
